@@ -1,5 +1,5 @@
 # Cambia "app" por un nombre único (o deja que `fly launch` lo genere).
-app = "intercambio-navideno-irritila"
+app = "intercambio-navideno"
 primary_region = "qro"  # Querétaro
 
 [build]

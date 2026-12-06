@@ -25,11 +25,11 @@ Reglas de visibilidad (todas en `Store.ListItems`, ver `store_test.go`):
 
 ## Deploy en Fly.io
 
-### Automático (GitHub Actions)
+### Desde el dashboard de Fly
 
-Cada push a `main` corre las pruebas y despliega (`.github/workflows/deploy.yml`).
-La primera vez crea la app y el volumen. Sólo requiere el secret `FLY_API_TOKEN`
-en el repo (un token de organización de Fly, para que pueda crear la app).
+El repo está conectado a la app `intercambio-navideno` desde el dashboard de Fly
+(Launch from GitHub). Para desplegar: "Deploy now" en el dashboard, o activa
+"Deploy on push" en los settings de la app. GitHub Actions sólo corre las pruebas.
 
 ### Manual
 
