@@ -1,0 +1,77 @@
+{{define "title"}}{{.Me.Name}} · {{.Event.Name}}{{end}}
+{{define "content"}}
+<p class="muted small">{{.Event.Name}}{{with .Event.Budget}} · Presupuesto {{.}}{{end}}{{with .Event.Date}} · {{.}}{{end}}</p>
+<h1>Hola, {{.Me.Name}} 👋</h1>
+
+<div class="card hero">
+{{with .Receiver}}
+  <div class="muted small">Te tocó regalarle a</div>
+  <div class="big">🎁 {{.Name}}</div>
+  <a class="btn primary" href="/p/{{$.Me.Token}}/people/{{.ID}}">Ver su lista de deseos</a>
+{{else}}
+  <div class="muted">El sorteo todavía no se hace. Mientras, arma tu lista de deseos 👇</div>
+{{end}}
+</div>
+
+<h2>Mi lista de deseos</h2>
+<p class="small muted">🤫 Aquí nunca vas a ver si alguien ya apartó algo de tu lista. Puedes editar o borrar lo que quieras cuando quieras.</p>
+<ul class="items">
+{{range .Items}}
+  <li><div class="body">
+    <div class="title">{{.Title}}</div>
+    {{with .Price}}<span class="badge">{{.}}</span>{{end}}
+    {{with .URL}}<a class="small" href="{{.}}" target="_blank" rel="noopener noreferrer">{{host .}} ↗</a>{{end}}
+    {{with .Notes}}<div class="small muted">{{.}}</div>{{end}}
+  </div>
+  <div class="actions">
+    <a class="btn" href="/p/{{$.Me.Token}}/items/{{.ID}}/edit">Editar</a>
+    <form method="post" action="/p/{{$.Me.Token}}/items/{{.ID}}/delete" data-confirm="¿Quitar “{{.Title}}” de tu lista?">
+      <button class="link" type="submit">Borrar</button>
+    </form>
+  </div></li>
+{{else}}
+  <li class="muted">Tu lista está vacía. Agrega lo que te gustaría recibir.</li>
+{{end}}
+</ul>
+<div class="card">
+<form class="stack" method="post" action="/p/{{.Me.Token}}/items">
+  <label>¿Qué te gustaría? <input name="title" required maxlength="200" placeholder="Audífonos inalámbricos"></label>
+  <label>Link de la tienda (opcional) <input name="url" inputmode="url" maxlength="2000" placeholder="https://www.amazon.com.mx/…"></label>
+  <div class="row">
+    <label style="flex:1">Precio aprox. <input name="price" maxlength="50" placeholder="$450"></label>
+    <label style="flex:2">Notas <input name="notes" maxlength="1000" placeholder="Talla M, color azul…"></label>
+  </div>
+  <button class="primary" type="submit">Agregar a mi lista</button>
+</form>
+</div>
+
+{{if .Claims}}
+<h2>Lo que voy a regalar</h2>
+<ul class="items">
+{{range .Claims}}
+  <li class="{{if .Deleted}}gone{{else}}mine{{end}}"><div class="body">
+    <div class="small muted">Para {{.OwnerName}}</div>
+    <div class="title">{{.Title}}</div>
+    {{with .Price}}<span class="badge">{{.}}</span>{{end}}
+    {{if .Deleted}}<span class="badge warn">{{.OwnerName}} lo quitó de su lista</span>
+    {{else if .EditedAfterClaim}}<span class="badge warn">Lo editó después de que lo apartaste</span>{{end}}
+    {{with .URL}}<a class="small" href="{{.}}" target="_blank" rel="noopener noreferrer">{{host .}} ↗</a>{{end}}
+  </div>
+  <div class="actions">
+    <a class="btn" href="/p/{{$.Me.Token}}/people/{{.OwnerID}}">Ver lista</a>
+    <form method="post" action="/p/{{$.Me.Token}}/items/{{.ID}}/unclaim">
+      <button class="link" type="submit">Soltar</button>
+    </form>
+  </div></li>
+{{end}}
+</ul>
+{{end}}
+
+<h2>Listas de los demás</h2>
+<p class="small muted">Puedes ver todas las listas y apartar regalos extra si quieres. Los demás solo ven que algo está "apartado", nunca quién lo apartó.</p>
+<ul class="people">
+{{range .Others}}
+  <li><a href="/p/{{$.Me.Token}}/people/{{.ID}}" {{if and $.Receiver (eq .ID $.Receiver.ID)}}class="target"{{end}}>{{if and $.Receiver (eq .ID $.Receiver.ID)}}🎁 {{end}}{{.Name}}</a></li>
+{{end}}
+</ul>
+{{end}}

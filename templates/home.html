@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>🎄 Intercambio navideño</h1>
+<p class="muted">Crea el evento, agrega a la familia, haz el sorteo y manda a cada quien su link por WhatsApp. Cada persona arma su lista de deseos y puede apartar regalos de las listas de los demás, sin que el dueño de la lista se entere.</p>
+<div class="card">
+<form class="stack" method="post" action="/events">
+  <label>Nombre del evento <input name="name" required maxlength="100" placeholder="Navidad en familia 2026"></label>
+  <div class="row">
+    <label style="flex:1">Presupuesto (opcional) <input name="budget" maxlength="50" placeholder="$500"></label>
+    <label style="flex:1">Fecha del intercambio (opcional) <input name="date" maxlength="50" placeholder="24 de diciembre"></label>
+  </div>
+  <button class="primary" type="submit">Crear evento</button>
+</form>
+</div>
+{{end}}

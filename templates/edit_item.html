@@ -1,0 +1,14 @@
+{{define "title"}}Editar · {{.Item.Title}}{{end}}
+{{define "content"}}
+<nav class="back"><a href="/p/{{.Me.Token}}">← Mi página</a></nav>
+<h1>Editar deseo</h1>
+<div class="card">
+<form class="stack" method="post" action="/p/{{.Me.Token}}/items/{{.Item.ID}}">
+  <label>¿Qué te gustaría? <input name="title" required maxlength="200" value="{{.Item.Title}}"></label>
+  <label>Link de la tienda <input name="url" inputmode="url" maxlength="2000" value="{{.Item.URL}}"></label>
+  <label>Precio aprox. <input name="price" maxlength="50" value="{{.Item.Price}}"></label>
+  <label>Notas <textarea name="notes" maxlength="1000">{{.Item.Notes}}</textarea></label>
+  <div class="row"><button class="primary" type="submit">Guardar</button><a class="btn" href="/p/{{.Me.Token}}">Cancelar</a></div>
+</form>
+</div>
+{{end}}

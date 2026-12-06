@@ -1,0 +1,74 @@
+{{define "layout"}}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>{{block "title" .}}Intercambio navideño{{end}}</title>
+<style>
+:root{
+  --bg:#faf7f2;--surface:#fff;--text:#1f1d1a;--muted:#6b665e;--border:#e6e0d6;
+  --accent:#b3261e;--accent-ink:#fff;--green:#1f6f43;--green-bg:#e6f2ea;
+  --warn-bg:#fdf1dc;--warn:#8a5a00;--err-bg:#fbe5e3;--radius:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#161513;--surface:#211f1c;--text:#f1ede6;--muted:#a59f95;--border:#37332e;
+  --accent:#e5534b;--accent-ink:#fff;--green:#6fcf97;--green-bg:#1c2e23;
+  --warn-bg:#33291a;--warn:#f0b65a;--err-bg:#3a1f1d;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:2rem 0 .6rem}
+a{color:var(--accent)}
+.muted{color:var(--muted)}.small{font-size:.875rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:12px 0}
+.hero{border-color:var(--accent);border-width:2px}
+.hero .big{font-size:1.5rem;font-weight:700}
+.flash{padding:10px 14px;border-radius:10px;margin:0 0 16px}
+.flash.ok{background:var(--green-bg);color:var(--green)}
+.flash.err{background:var(--err-bg);color:var(--accent)}
+form.stack{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+input,textarea,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input,.row>select{flex:1;min-width:120px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 14px;text-decoration:none;display:inline-block;white-space:nowrap}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.link{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline}
+button:disabled{opacity:.5;cursor:not-allowed}
+ul.items{list-style:none;padding:0;margin:0}
+ul.items li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin:10px 0;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+ul.items li .body{min-width:0;flex:1}
+ul.items .title{font-weight:600;overflow-wrap:anywhere}
+ul.items .actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+li.taken{opacity:.55}
+li.mine{border-color:var(--green);background:var(--green-bg)}
+li.gone{border-style:dashed}
+.badge{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:999px;background:var(--border);color:var(--muted);white-space:nowrap}
+.badge.mine{background:var(--green);color:var(--surface)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0;list-style:none}
+.people a{display:block;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text)}
+.people a.target{border-color:var(--accent);border-width:2px;font-weight:600}
+code.link{display:block;font-size:.8rem;overflow-wrap:anywhere;color:var(--muted)}
+nav.back{margin-bottom:8px}
+</style>
+</head>
+<body><main>
+{{with .Flash}}<p class="flash {{.Kind}}" role="status">{{.Text}}</p>{{end}}
+{{template "content" .}}
+</main>
+<script>
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-copy]');
+  if(b){navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='¡Copiado!';setTimeout(()=>b.textContent=t,1500)})}
+});
+document.addEventListener('submit',e=>{
+  const m=e.target.dataset.confirm; if(m&&!confirm(m))e.preventDefault();
+});
+</script>
+</body></html>{{end}}

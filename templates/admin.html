@@ -1,0 +1,77 @@
+{{define "title"}}Organizar · {{.Event.Name}}{{end}}
+{{define "content"}}
+<p class="muted small">Panel del organizador</p>
+<h1>{{.Event.Name}}</h1>
+<p class="muted">{{with .Event.Budget}}Presupuesto: {{.}} · {{end}}{{with .Event.Date}}{{.}}{{end}}</p>
+
+<div class="card">
+  <strong>Guarda este link.</strong> Es tu único acceso al panel del organizador.
+  <code class="link">{{.AdminURL}}</code>
+  <button type="button" data-copy="{{.AdminURL}}">Copiar link</button>
+  <p class="small muted">Desde aquí <em>no</em> se ve el resultado del sorteo ni qué regalos están apartados, así que tú también puedes participar sin spoilers.</p>
+</div>
+
+<h2 id="participantes">1. Participantes ({{len .Participants}})</h2>
+{{if not .Event.Drawn}}
+<form class="row" method="post" action="/admin/{{.Event.AdminToken}}/participants">
+  <input name="name" required maxlength="60" placeholder="Nombre (ej. Tía Lupe)">
+  <button type="submit">Agregar</button>
+</form>
+{{end}}
+<ul class="items">
+{{range .Participants}}
+  <li><div class="body">
+    <div class="title">{{.Name}}</div>
+    <code class="link">{{.URL}}</code>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="{{.WhatsApp}}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <button type="button" data-copy="{{.URL}}">Copiar</button>
+    {{if not $.Event.Drawn}}
+    <form method="post" action="/admin/{{$.Event.AdminToken}}/participants/{{.ID}}/delete" data-confirm="¿Quitar a {{.Name}}? Se borra su lista.">
+      <button class="link" type="submit">Quitar</button>
+    </form>
+    {{end}}
+  </div></li>
+{{else}}
+  <li class="muted">Aún no hay nadie. Agrega a todos, tú incluido si participas.</li>
+{{end}}
+</ul>
+
+<h2 id="exclusiones">2. Exclusiones <span class="muted small">(opcional)</span></h2>
+<p class="small muted">Parejas o personas que no deben tocarse entre sí.</p>
+{{if and (not .Event.Drawn) (ge (len .Participants) 2)}}
+<form class="row" method="post" action="/admin/{{.Event.AdminToken}}/exclusions">
+  <select name="a" required>{{range .Participants}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+  <span>↔</span>
+  <select name="b" required>{{range .Participants}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+  <button type="submit">Agregar</button>
+</form>
+{{end}}
+<ul class="items">
+{{range .Exclusions}}
+  <li><div class="body">{{.AName}} ↔ {{.BName}}</div>
+  {{if not $.Event.Drawn}}
+  <form method="post" action="/admin/{{$.Event.AdminToken}}/exclusions/delete">
+    <input type="hidden" name="a" value="{{.AID}}"><input type="hidden" name="b" value="{{.BID}}">
+    <button class="link" type="submit">Quitar</button>
+  </form>{{end}}</li>
+{{end}}
+</ul>
+
+<h2>3. Sorteo</h2>
+<div class="card">
+{{if .Event.Drawn}}
+  <p><strong>✅ Sorteo realizado.</strong> Cada quien ve a quién le tocó en su link personal.</p>
+  <form method="post" action="/admin/{{.Event.AdminToken}}/undraw" data-confirm="¿Cancelar el sorteo? Se pierde la asignación actual y habrá que sortear de nuevo. Las listas y los regalos apartados se conservan.">
+    <button type="submit">Cancelar sorteo</button>
+  </form>
+{{else}}
+  <p class="muted small">Al sortear se bloquean los cambios de participantes. Si te equivocas, puedes cancelar y volver a sortear.</p>
+  <form method="post" action="/admin/{{.Event.AdminToken}}/draw" data-confirm="¿Hacer el sorteo ahora?">
+    <button class="primary" type="submit" {{if not .CanDraw}}disabled{{end}}>🎲 Hacer sorteo</button>
+  </form>
+  {{if not .CanDraw}}<p class="small muted">Se necesitan al menos 3 participantes.</p>{{end}}
+{{end}}
+</div>
+{{end}}

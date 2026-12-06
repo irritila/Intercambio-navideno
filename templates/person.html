@@ -1,0 +1,38 @@
+{{define "title"}}Lista de {{.Owner.Name}} · {{.Event.Name}}{{end}}
+{{define "content"}}
+<nav class="back"><a href="/p/{{.Me.Token}}">← Mi página</a></nav>
+<h1>Lista de {{.Owner.Name}}</h1>
+{{if .IsMyReceiver}}<p><span class="badge mine">🎁 Te tocó regalarle a {{.Owner.Name}}</span></p>{{end}}
+<p class="small muted">{{.Owner.Name}} no puede ver qué está apartado. Los demás ven "apartado", pero no por quién.</p>
+
+<ul class="items">
+{{range .Items}}
+  <li class="{{if .Deleted}}gone{{else if .ByMe}}mine{{else if .ByOther}}taken{{end}}"><div class="body">
+    <div class="title">{{.Title}}</div>
+    {{with .Price}}<span class="badge">{{.}}</span>{{end}}
+    {{if .Deleted}}<span class="badge warn">{{$.Owner.Name}} lo quitó de su lista</span>
+    {{else if .EditedAfterClaim}}<span class="badge warn">Lo editó después de que lo apartaste</span>{{end}}
+    {{with .URL}}<a class="small" href="{{.}}" target="_blank" rel="noopener noreferrer">{{host .}} ↗</a>{{end}}
+    {{with .Notes}}<div class="small muted">{{.}}</div>{{end}}
+  </div>
+  <div class="actions">
+  {{if .ByMe}}
+    <span class="badge mine">Lo apartaste tú</span>
+    <form method="post" action="/p/{{$.Me.Token}}/items/{{.ID}}/unclaim">
+      <input type="hidden" name="from" value="{{$.Owner.ID}}">
+      <button class="link" type="submit">Soltar</button>
+    </form>
+  {{else if .ByOther}}
+    <span class="badge">Ya está apartado</span>
+  {{else}}
+    <form method="post" action="/p/{{$.Me.Token}}/items/{{.ID}}/claim">
+      <input type="hidden" name="from" value="{{$.Owner.ID}}">
+      <button class="primary" type="submit">Yo lo regalo</button>
+    </form>
+  {{end}}
+  </div></li>
+{{else}}
+  <li class="muted">{{.Owner.Name}} todavía no agrega nada a su lista.</li>
+{{end}}
+</ul>
+{{end}}
