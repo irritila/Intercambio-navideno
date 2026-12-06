@@ -25,6 +25,14 @@ Reglas de visibilidad (todas en `Store.ListItems`, ver `store_test.go`):
 
 ## Deploy en Fly.io
 
+### Automático (GitHub Actions)
+
+Cada push a `main` corre las pruebas y despliega (`.github/workflows/deploy.yml`).
+La primera vez crea la app y el volumen. Sólo requiere el secret `FLY_API_TOKEN`
+en el repo (un token de organización de Fly, para que pueda crear la app).
+
+### Manual
+
 `fly.toml` ya está listo (región Querétaro, volumen en `/data`, se apaga sola sin tráfico).
 
     fly launch --copy-config --no-deploy   # acepta el fly.toml existente; cambia el nombre de app si está tomado
